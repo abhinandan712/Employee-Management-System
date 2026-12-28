@@ -7,6 +7,7 @@ import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 
 import env from './config/env.js';
+import { connectDB } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 import authRoutes from './routes/authRoutes.js';
@@ -85,9 +86,23 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Fail fast with a clear 503 if MongoDB is not connected (avoids buffering timeout)
-app.use('/api', (req, res, next) => {
-  if (mongoose.connection.readyState !== 1 && process.env.NODE_ENV !== 'test') {
+// Ensure MongoDB is connected on cold/reconnecting serverless instances instead of falsely returning 503
+app.use('/api', async (req, res, next) => {
+  if (process.env.NODE_ENV === 'test' || req.path === '/health') {
+    return next();
+  }
+  if (mongoose.connection.readyState !== 1) {
+    try {
+      await connectDB();
+    } catch (err) {
+      console.error('MongoDB connect middleware error:', err.message);
+      return res.status(503).json({
+        success: false,
+        message: 'Database connection temporarily unavailable. Please retry in a moment.',
+      });
+    }
+  }
+  if (mongoose.connection.readyState !== 1) {
     return res.status(503).json({
       success: false,
       message: env.isVercel

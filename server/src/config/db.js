@@ -13,6 +13,11 @@ export const connectDB = async () => {
     return true;
   }
 
+  if (mongoose.connection.readyState === 2 && cache.promise) {
+    await cache.promise;
+    return true;
+  }
+
   if (!env.mongoUri || env.mongoUri.includes('<username>')) {
     console.warn(
       '\n[Database Not Configured] MONGODB_URI is missing or still has placeholder values.\n' +
