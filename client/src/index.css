@@ -1,0 +1,149 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply text-slate-100 font-sans min-h-screen;
+    background-color: #050811;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(30, 27, 75, 0.9), transparent 55%),
+      radial-gradient(circle at 80% 30%, rgba(8, 47, 73, 0.85), transparent 55%),
+      linear-gradient(180deg, #070b14 0%, #0b1120 45%, #05070e 100%);
+    background-attachment: fixed;
+  }
+
+  /* Sleek dark scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-neutral-950;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-white/15 rounded-full hover:bg-cyan-400/40;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-neutral-950/75 backdrop-blur-xl rounded-2xl border border-white/10 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.75)];
+  }
+
+  .card-hover {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/35 hover:shadow-[0_18px_45px_-12px_rgba(34,211,238,0.18)];
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-slate-950 text-sm font-semibold
+      shadow-[0_0_24px_rgba(34,211,238,0.35)]
+      hover:shadow-[0_0_32px_rgba(56,189,248,0.6)]
+      active:scale-[0.98] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100;
+    background-image: linear-gradient(110deg, #67e8f9 0%, #38bdf8 50%, #3b82f6 100%);
+    background-size: 200% auto;
+    background-position: 0% center;
+  }
+
+  .btn-primary:hover {
+    background-position: 100% center;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] text-slate-100 text-sm font-medium
+      border border-white/15 backdrop-blur-sm
+      hover:bg-white/[0.12] hover:border-white/30
+      active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-white text-sm font-semibold
+      bg-gradient-to-b from-rose-500 to-rose-600
+      shadow-[0_0_20px_rgba(244,63,94,0.3)]
+      hover:from-rose-400 hover:to-rose-600
+      active:scale-[0.98] transition-all duration-150 disabled:opacity-50;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-white/15 bg-neutral-900/75 px-3.5 py-2.5 text-sm text-white
+      placeholder:text-slate-500
+      focus:outline-none focus:ring-2 focus:ring-cyan-400/35 focus:border-cyan-400
+      hover:border-white/25 transition-all duration-150;
+  }
+
+  select.input-field option {
+    background-color: #0b1120;
+    color: #f8fafc;
+  }
+
+  .label {
+    @apply block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1.5;
+  }
+
+  .auth-grid-bg {
+    background-color: transparent;
+  }
+
+  .gradient-text-animated {
+    background-image: linear-gradient(90deg, #ffffff, #7dd3fc, #a78bfa, #38bdf8, #ffffff);
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: textGradientFlow 6s linear infinite;
+  }
+}
+
+@keyframes textGradientFlow {
+  0% { background-position: 0% center; }
+  100% { background-position: 300% center; }
+}
+
+@keyframes auroraFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(24px, -18px, 0) scale(1.06); }
+  66% { transform: translate3d(-18px, 14px, 0) scale(0.96); }
+}
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-page-in {
+  animation: pageIn 0.25s ease-out both;
+}
+
+.animate-modal-in {
+  animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-aurora {
+  animation: auroraFloat 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-aurora-slow {
+  animation: auroraFloat 20s ease-in-out infinite reverse;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-text-animated,
+  .animate-aurora,
+  .animate-aurora-slow {
+    animation: none !important;
+  }
+}
