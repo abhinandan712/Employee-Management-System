@@ -177,7 +177,11 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   const rawToken = user.createPasswordResetToken();
   await user.save({ validateBeforeSave: false });
 
-  const clientOrigin = env.clientUrl.split(',')[0].trim();
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  const clientOrigin =
+    req.headers.origin ||
+    (host ? `${proto}://${host}` : env.clientUrl.split(',')[0].trim());
   const resetUrl = `${clientOrigin}/reset-password/${rawToken}`;
 
   if (!env.isProd) {

@@ -2,14 +2,31 @@
   "name": "employee-management-system",
   "version": "1.0.0",
   "private": true,
-  "description": "Full-stack Employee Management System (EMS) with React, Vite, Tailwind CSS, Express, JWT HttpOnly cookies, and MongoDB Atlas.",
+  "type": "module",
+  "description": "Unified full-stack Employee Management System (EMS) deployable as a single Vercel project (React + Vite SPA + Express Serverless API + MongoDB Atlas).",
   "scripts": {
-    "install:all": "npm --prefix server install && npm --prefix client install",
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
     "start": "npm --prefix server start",
     "seed": "npm --prefix server run seed",
     "test": "npm --prefix server test"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "morgan": "^1.10.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

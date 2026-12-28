@@ -112,6 +112,28 @@ npm run build
 
 ---
 
+## Single-Project Vercel Deployment (Frontend + Backend)
+
+This repository is configured as a **unified Vercel full-stack app**:
+- `client/dist` is served as a static React SPA.
+- `/api/*` is routed to the Express serverless function at [api/index.js](api/index.js).
+- Both run under the **same domain**, so no separate backend host or `VITE_API_URL` is needed.
+
+### Environment Variables in Vercel
+Add these under **Vercel → Project Settings → Environment Variables**:
+
+| Key | Value | Required |
+| :--- | :--- | :--- |
+| `MONGODB_URI` | Your MongoDB Atlas `mongodb+srv://...` URI | Yes |
+| `JWT_SECRET` | A long random secret string (32+ chars) | Yes |
+| `NODE_ENV` | `production` | Recommended |
+| `JWT_EXPIRES_IN` | `7d` | Optional |
+| `COOKIE_NAME` | `ems_token` | Optional |
+
+*(Make sure MongoDB Atlas **Network Access** allows `0.0.0.0/0` so Vercel Serverless Functions can connect.)*
+
+---
+
 ## REST API Overview
 
 | Prefix | Endpoints | Access |

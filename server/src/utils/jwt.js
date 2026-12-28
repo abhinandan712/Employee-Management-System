@@ -6,12 +6,17 @@ export const signToken = (payload) =>
 
 export const verifyToken = (token) => jwt.verify(token, env.jwtSecret);
 
-export const cookieOptions = {
+// Same-domain deployment (unified Vercel + local Vite proxy) uses SameSite=Lax securely
+const baseCookieOptions = {
   httpOnly: true,
   secure: env.isProd,
-  sameSite: env.isProd ? 'none' : 'lax',
-  maxAge: 7 * 24 * 60 * 60 * 1000,
+  sameSite: 'lax',
   path: '/',
+};
+
+export const cookieOptions = {
+  ...baseCookieOptions,
+  maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
 export const setAuthCookie = (res, token) => {
@@ -19,10 +24,5 @@ export const setAuthCookie = (res, token) => {
 };
 
 export const clearAuthCookie = (res) => {
-  res.clearCookie(env.cookieName, {
-    httpOnly: true,
-    secure: env.isProd,
-    sameSite: env.isProd ? 'none' : 'lax',
-    path: '/',
-  });
+  res.clearCookie(env.cookieName, baseCookieOptions);
 };

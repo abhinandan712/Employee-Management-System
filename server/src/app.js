@@ -19,18 +19,22 @@ import dashboardRoutes from './routes/dashboardRoutes.js';
 
 const app = express();
 
-// Trust proxy when deployed behind Render/Railway/Nginx
+// Trust proxy when deployed behind Vercel/Render/Railway/Nginx
 app.set('trust proxy', 1);
 
-// Security headers
-app.use(helmet());
+// Security headers (CSP disabled for SPA API compatibility; handled cleanly by same-origin Vercel)
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-origin' } }));
 
-// CORS configured for credentials (HttpOnly cookies)
-const allowedOrigins = env.clientUrl.split(',').map((origin) => origin.trim());
+// CORS configured for same-domain unified Vercel deployments + local dev origins
+const allowedOrigins = env.clientUrl.split(',').map((origin) => origin.trim()).filter(Boolean);
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      // Allow any Vercel preview/production URL for this project
+      if (origin.endsWith('.vercel.app')) {
         return callback(null, true);
       }
       return callback(new Error(`Origin ${origin} not allowed by CORS`));
@@ -81,13 +85,14 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Fail fast with a clear 503 if MongoDB Atlas is not connected (avoids 10s buffering timeout)
+// Fail fast with a clear 503 if MongoDB is not connected (avoids buffering timeout)
 app.use('/api', (req, res, next) => {
   if (mongoose.connection.readyState !== 1 && process.env.NODE_ENV !== 'test') {
     return res.status(503).json({
       success: false,
-      message:
-        'Database is not connected. Copy server/.env.example to server/.env, set your MongoDB Atlas MONGODB_URI, run "npm run seed", and restart the server.',
+      message: env.isVercel
+        ? 'Database is not connected. Add your MongoDB Atlas MONGODB_URI in Vercel Project Settings -> Environment Variables and redeploy.'
+        : 'Database is not connected. Copy server/.env.example to server/.env, set MONGODB_URI, run "npm run seed", and restart the server.',
     });
   }
   return next();
